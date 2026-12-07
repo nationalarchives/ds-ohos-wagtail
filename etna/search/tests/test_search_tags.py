@@ -165,11 +165,13 @@ class RenderFieldsAsHiddenTest(SimpleTestCase):
         # assert as_hidden() was called for the correct fields
         for field in self.form:
             if field.name in exclude_names:
-                with self.subTest(
-                    f"as_hidden() should NOT have been called for field: '{field.name}'"
+                with (
+                    self.subTest(
+                        f"as_hidden() should NOT have been called for field: '{field.name}'"
+                    ),
+                    self.assertRaises(AssertionError),
                 ):
-                    with self.assertRaises(AssertionError):
-                        mocked_as_hidden.assert_any_call(field, attrs=mock.ANY)
+                    mocked_as_hidden.assert_any_call(field, attrs=mock.ANY)
             else:
                 with self.subTest(
                     f"as_hidden() should have been called for field: '{field.name}'"
@@ -186,11 +188,13 @@ class RenderFieldsAsHiddenTest(SimpleTestCase):
         # assert as_hidden() was called for the correct fields
         for field in self.form:
             if field.name not in include_names:
-                with self.subTest(
-                    f"as_hidden() should NOT have been called for field: '{field.name}'"
+                with (
+                    self.subTest(
+                        f"as_hidden() should NOT have been called for field: '{field.name}'"
+                    ),
+                    self.assertRaises(AssertionError),
                 ):
-                    with self.assertRaises(AssertionError):
-                        mocked_as_hidden.assert_any_call(field, attrs=mock.ANY)
+                    mocked_as_hidden.assert_any_call(field, attrs=mock.ANY)
             else:
                 with self.subTest(
                     f"as_hidden() should have been called for field: '{field.name}'"

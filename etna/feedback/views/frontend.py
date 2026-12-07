@@ -1,7 +1,7 @@
 import logging
 import uuid
 from http import HTTPStatus
-from typing import Any, Dict
+from typing import Any
 
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
@@ -29,10 +29,10 @@ logger = logging.getLogger(__name__)
 
 
 __all__ = [
-    "FeedbackSubmitView",
-    "FeedbackSuccessView",
     "FeedbackCommentSubmitView",
     "FeedbackCommentSuccessView",
+    "FeedbackSubmitView",
+    "FeedbackSuccessView",
 ]
 
 
@@ -78,7 +78,7 @@ class FeedbackSubmitView(VersionedFeedbackViewMixin, FormView):
     form_class = FeedbackForm
     http_method_names = ["post"]
 
-    def get_form_kwargs(self) -> Dict[str, Any]:
+    def get_form_kwargs(self) -> dict[str, Any]:
         kwargs = super().get_form_kwargs()
         kwargs.update(
             response_options=self.prompt.response_options,
@@ -86,7 +86,7 @@ class FeedbackSubmitView(VersionedFeedbackViewMixin, FormView):
         )
         return kwargs
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return super().get_context_data(prompt=self.prompt, **kwargs)
 
     def form_valid(self, form: Form) -> HttpResponse:
@@ -140,7 +140,7 @@ class FeedbackSubmitView(VersionedFeedbackViewMixin, FormView):
 class FeedbackSuccessView(VersionedFeedbackViewMixin, TemplateView):
     template_name = "feedback/success.html"
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         comment_form = None
         try:
             submission = FeedbackSubmission.objects.get(
@@ -207,7 +207,7 @@ class FeedbackCommentSubmitView(VersionedFeedbackViewMixin, FormView):
 class FeedbackCommentSuccessView(VersionedFeedbackViewMixin, TemplateView):
     template_name = "feedback/success.html"
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return super().get_context_data(
             prompt=self.prompt,
             next_url=self.request.GET.get("next", "/"),

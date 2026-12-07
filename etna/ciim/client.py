@@ -1,18 +1,11 @@
 import json
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import date, datetime, time
 from enum import StrEnum
 from typing import (
     TYPE_CHECKING,
     Any,
-    Dict,
-    Iterable,
-    List,
-    Optional,
-    Tuple,
-    Type,
-    Union,
 )
 
 import requests
@@ -75,11 +68,11 @@ class ResultList:
 
     def __init__(
         self,
-        hits: Sequence[Dict[str, Any]],
+        hits: Sequence[dict[str, Any]],
         total_count: int,
-        item_type: Type,
-        aggregations: Dict[str, Any],
-        bucket_counts: List[Dict[str, Union[str, int]]],
+        item_type: type,
+        aggregations: dict[str, Any],
+        bucket_counts: list[dict[str, str | int]],
     ):
         self._hits = hits or []
         self.total_count = total_count
@@ -88,7 +81,7 @@ class ResultList:
         self.bucket_counts = bucket_counts
 
     @cached_property
-    def hits(self) -> Tuple["APIModel"]:
+    def hits(self) -> tuple["APIModel"]:
         """
         Return a tuple of APIModel instances representative of the raw `_hits`
         data. The return value is cached to support reuse without any
@@ -137,7 +130,7 @@ class ClientAPI:
 
     @staticmethod
     def format_datetime(
-        value: Union[date, datetime], supplementary_time: Optional[time] = None
+        value: date | datetime, supplementary_time: time | None = None
     ) -> datetime:
         """
         Converts a `date` or `datetime` value to an isoformat string that the API
@@ -153,9 +146,9 @@ class ClientAPI:
 
     def resultlist_from_response(
         self,
-        response_data: Dict[str, Any],
-        bucket_counts: List[Dict[str, Union[str, int]]] = None,
-        item_type: Type = Record,
+        response_data: dict[str, Any],
+        bucket_counts: list[dict[str, str | int]] = None,
+        item_type: type = Record,
     ) -> ResultList:
         try:
             hits = response_data["data"]
@@ -186,7 +179,7 @@ class ClientAPI:
     def get(
         self,
         *,
-        id: Optional[str] = None,
+        id: str | None = None,
     ) -> Record:
         """Make request and return response for Client API's /get endpoint.
         Used to get a single item by its identifier.
@@ -214,24 +207,24 @@ class ClientAPI:
             raise MultipleObjectsReturned
         return result_list.hits[0]
 
-    def search(  # noqa: C901
+    def search(
         self,
         *,
-        group: Optional[str] = None,
-        q: Optional[str] = None,
+        group: str | None = None,
+        q: str | None = None,
         # opening_start_date: Optional[Union[date, datetime]] = None,   # TODO: Keep, not in scope for Ohos-Etna at this time
         # opening_end_date: Optional[Union[date, datetime]] = None,   # TODO: Keep, not in scope for Ohos-Etna at this time
-        covering_date_from: Optional[Union[date, datetime]] = None,
-        covering_date_to: Optional[Union[date, datetime]] = None,
+        covering_date_from: date | datetime | None = None,
+        covering_date_to: date | datetime | None = None,
         # stream: Optional[Stream] = None,   # TODO: Keep, not in scope for Ohos-Etna at this time
-        aggregations: Optional[List[Aggregation]] = None,
-        filter_aggregations: Optional[List[str]] = None,
+        aggregations: list[Aggregation] | None = None,
+        filter_aggregations: list[str] | None = None,
         # filter_keyword: Optional[str] = None,   # TODO: Keep, not in scope for Ohos-Etna at this time
-        sort: Optional[Sort] = None,
-        offset: Optional[int] = None,
-        size: Optional[int] = None,
-        vis_view: Optional[str] = None,
-        long_filter: Optional[bool] = False,
+        sort: Sort | None = None,
+        offset: int | None = None,
+        size: int | None = None,
+        vis_view: str | None = None,
+        long_filter: bool | None = False,
     ) -> ResultList:
         """Make request and return response for Client API's /search endpoint.
         Search all metadata by keyword or web_reference. Results can be
@@ -336,14 +329,14 @@ class ClientAPI:
     def search_unified(
         self,
         *,
-        q: Optional[str] = None,
-        web_reference: Optional[str] = None,
-        stream: Optional[Stream] = None,
+        q: str | None = None,
+        web_reference: str | None = None,
+        stream: Stream | None = None,
         template: None,  # TODO:Rosetta
-        sort_by: Optional[Sort] = None,  # TODO:Rosetta
+        sort_by: Sort | None = None,  # TODO:Rosetta
         sort_order: None,  # TODO:Rosetta
-        offset: Optional[int] = None,
-        size: Optional[int] = None,
+        offset: int | None = None,
+        size: int | None = None,
     ) -> ResultList:
         """Make request and return response for Client API's /searchUnified endpoint.
         /searchUnified reproduces the private beta’s /search endpoint, turning
@@ -393,11 +386,11 @@ class ClientAPI:
     def fetch_all(
         self,
         *,
-        ids: Optional[list[str]] = None,
-        iaids: Optional[list[str]] = None,
-        rid: Optional[str] = None,
-        offset: Optional[int] = None,
-        size: Optional[int] = None,
+        ids: list[str] | None = None,
+        iaids: list[str] | None = None,
+        rid: str | None = None,
+        offset: int | None = None,
+        size: int | None = None,
     ) -> ResultList:
         """Make request and return response for Client API's /fetchAll endpoint.
         Used to fetch all items by for the given identifier(s).
@@ -436,7 +429,7 @@ class ClientAPI:
         return self.resultlist_from_response(response_data)
 
     def prepare_request_params(
-        self, data: Optional[dict[str, Any]] = None
+        self, data: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         """Process parameters before passing to Client API.
         Remove empty values to make logged requests cleaner.
@@ -447,7 +440,7 @@ class ClientAPI:
         return {k: v for k, v in data.items() if v is not None}
 
     def make_request(
-        self, url: str, params: Optional[dict[str, Any]] = None
+        self, url: str, params: dict[str, Any] | None = None
     ) -> requests.Response:
         """Make request to Client API."""
         params = self.prepare_request_params(params)

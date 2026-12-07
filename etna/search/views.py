@@ -2,8 +2,9 @@ import copy
 import importlib
 import logging
 import re
+from collections.abc import Iterator
 from datetime import date
-from typing import Any, Dict, Iterator, List, Optional, Tuple, Union
+from typing import Any
 
 from django.conf import settings
 from django.core.paginator import Page as PaginatorPage
@@ -68,14 +69,14 @@ class BucketsMixin:
     current_bucket_key: str = None
     current_bucket: Bucket = None
 
-    def get_bucket_counts(self) -> List[Dict[str, Union[str, int]]]:
+    def get_bucket_counts(self) -> list[dict[str, str | int]]:
         """
         Returns a list of dicts that are used by `get_buckets_for_display()`
         to set the `result_count` attribute for each bucket.
         """
         return self.api_result.bucket_counts
 
-    def get_current_bucket_key(self) -> Optional[str]:
+    def get_current_bucket_key(self) -> str | None:
         """
         Returns the key of the 'currently active' bucket, where relevant.
         Used by `get_buckets_for_display()` to set the 'is_current' attribute
@@ -83,7 +84,7 @@ class BucketsMixin:
         """
         return self.current_bucket_key
 
-    def get_buckets_for_display(self) -> Optional[BucketList]:
+    def get_buckets_for_display(self) -> BucketList | None:
         """
         Returns a modified `BucketList` value that can be used in the template,
         representing the 'buckets' that available for the user to explore.
@@ -133,7 +134,7 @@ class ClientAPIMixin:
     # The name of the method on the API client to request from
     api_method_name: str = ""
 
-    def get_api_result(self, form: Form) -> Dict[str, Any]:
+    def get_api_result(self, form: Form) -> dict[str, Any]:
         """
         Queries the API, and returns a `dict` containing any data from the
         response that is useful for the request.
@@ -146,25 +147,24 @@ class ClientAPIMixin:
         self.api_result = response
         return response
 
-    def get_api_kwargs(self, form: Form) -> Dict[str, Any]:
+    def get_api_kwargs(self, form: Form) -> dict[str, Any]:
         """
         Return a `dict` of key/value pairs for `get_api_result()` to use
         when making the request.
         """
         raise NotImplementedError
 
-    def process_api_result(self, form: Form, api_result: Dict[str, Any]):
+    def process_api_result(self, form: Form, api_result: dict[str, Any]):
         """
         A hook that allows views to take any additional actions after
         succesfully querying the API, and before rendering the response to
         a template.
         """
         # do nothing by default
-        pass
 
     def paginate_api_result(
-        self, result_list: List[Dict[str, Any]], per_page: int, total_count: int
-    ) -> Tuple[APIPaginator, PaginatorPage, Iterator[int]]:
+        self, result_list: list[dict[str, Any]], per_page: int, total_count: int
+    ) -> tuple[APIPaginator, PaginatorPage, Iterator[int]]:
         """
         Returns pagination-related objects to facilitate rendering of
         pagination links etc. The correct page of results should have
@@ -214,7 +214,7 @@ class GETFormView(FormView):
         the form has been validated, but before gathering context data
         and rendering the response.
         """
-        return None
+        return
 
     def form_valid(self, form: Form) -> HttpResponse:
         """
@@ -225,7 +225,7 @@ class GETFormView(FormView):
         context = self.get_context_data(form=form)
         return self.render_to_response(context)
 
-    def get_form_kwargs(self) -> Dict[str, Any]:
+    def get_form_kwargs(self) -> dict[str, Any]:
         """
         Overrides FormView.get_form_kwargs() to use `request.GET` for data
         instead `request.POST`. Thes values are used by FormView.get_form()
@@ -288,7 +288,7 @@ class BaseSearchView(SearchDataLayerMixin, ClientAPIMixin, GETFormView):
         """
         return self.api_result.total_count
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         data = super().get_datalayer_data(request)
         if self.form.cleaned_data.get("group"):
             custom_dimension8 = (
@@ -305,11 +305,11 @@ class BaseSearchView(SearchDataLayerMixin, ClientAPIMixin, GETFormView):
             customDimension8=custom_dimension8,
             customDimension9=custom_dimension9,
             # Value is capped to improve reporting reliability
-            customMetric1=result_count if result_count < 10000 else 10000,
+            customMetric1=min(10000, result_count),
         )
         return data
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         kwargs["page_type"] = self.page_type
         kwargs["page_title"] = self.page_title
         return super().get_context_data(
@@ -336,7 +336,6 @@ class BaseSearchView(SearchDataLayerMixin, ClientAPIMixin, GETFormView):
         self.request.session["back_to_search_url_timestamp"] = (
             timezone.now().isoformat()
         )
-        return None
 
 
 class BaseFilteredSearchView(BaseSearchView):
@@ -374,7 +373,7 @@ class BaseFilteredSearchView(BaseSearchView):
         # "location",
     )
 
-    def get_initial(self) -> Dict[str, Any]:
+    def get_initial(self) -> dict[str, Any]:
         return {
             "group": self.default_group,
             "sort": self.default_sort,
@@ -412,7 +411,7 @@ class BaseFilteredSearchView(BaseSearchView):
 
         return super().form_invalid(form)
 
-    def get_api_kwargs(self, form: Form) -> Dict[str, Any]:
+    def get_api_kwargs(self, form: Form) -> dict[str, Any]:
         page_size = form.cleaned_data.get("per_page")
         return dict(
             # stream=self.api_stream,  # TODO: Keep, not in scope for Ohos-Etna at this time
@@ -432,7 +431,7 @@ class BaseFilteredSearchView(BaseSearchView):
             vis_view=form.cleaned_data.get("vis_view"),
         )
 
-    def get_api_aggregations(self) -> List[str]:
+    def get_api_aggregations(self) -> list[str]:
         """
         Called by `get_api_kwargs()` to get a value to include as 'aggregations'
         in the API request.
@@ -443,7 +442,7 @@ class BaseFilteredSearchView(BaseSearchView):
         """
         return self.current_bucket.aggregations_normalised
 
-    def get_api_filter_aggregations(self, form: Form) -> List[str]:
+    def get_api_filter_aggregations(self, form: Form) -> list[str]:
         """
         Called by `get_api_kwargs()` to get a value to include as
         'fitler_aggregations' in the API request.
@@ -460,7 +459,7 @@ class BaseFilteredSearchView(BaseSearchView):
         for field_name in self.dynamic_choice_fields:
             filter_name = underscore_to_camelcase(field_name)
             value = form.cleaned_data.get(field_name)
-            filter_aggregations.extend((f"{filter_name}:{v}" for v in value))
+            filter_aggregations.extend(f"{filter_name}:{v}" for v in value)
 
         # The 'group' value is added separately, as the field is not a
         # MultipleChoiceField like the others
@@ -468,8 +467,8 @@ class BaseFilteredSearchView(BaseSearchView):
         return filter_aggregations
 
     def _prepare_see_all_choice(
-        self, aggs_rec: Dict[str, Any], field_name: str
-    ) -> Dict:
+        self, aggs_rec: dict[str, Any], field_name: str
+    ) -> dict:
         """
         Prepares see all to be extracted as a choice and then url in template.
         aggs_rec:
@@ -647,7 +646,7 @@ class BaseFilteredSearchView(BaseSearchView):
                     value.get("other", 0)
                 )
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context["selected_filters"] = self.get_selected_filters(self.form)
         self.selected_filters_count = context["selected_filters_count"] = sum(
@@ -667,7 +666,7 @@ class BaseFilteredSearchView(BaseSearchView):
             )
         return context
 
-    def get_selected_filters(self, form: Form) -> Dict[str, List[Tuple[str, str]]]:
+    def get_selected_filters(self, form: Form) -> dict[str, list[tuple[str, str]]]:
         """
         Returns a dictionary of selected filters, keyed by form field name.
         Each value is a series of tuples where the first item is the 'value', and
@@ -760,7 +759,7 @@ class BaseFilteredSearchView(BaseSearchView):
 
         return return_value
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         """
         Overrides BaseSearchView.get_datalayer_data() to include the number
         of filters selected by the user as 'customMetric2'.
@@ -798,12 +797,12 @@ class BaseLongFilterOptionsView(BaseFilteredSearchView):
             return self.form_valid(form)
         return self.form_invalid(form)
 
-    def get_api_kwargs(self, form: Form) -> Dict[str, Any]:
+    def get_api_kwargs(self, form: Form) -> dict[str, Any]:
         kwargs = super().get_api_kwargs(form)
         kwargs.update(long_filter=True)
         return kwargs
 
-    def get_api_aggregations(self) -> List[str]:
+    def get_api_aggregations(self) -> list[str]:
         """
         Overrides get_api_aggregations() to only request
         aggregations for the form field that options have been requested for.
@@ -813,7 +812,7 @@ class BaseLongFilterOptionsView(BaseFilteredSearchView):
             return super().get_api_aggregations()
         return [f"{aggregation_name}:100"]
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         kwargs.update(
             field_name=self.field_name,
             bound_field=self.bound_field,
@@ -833,7 +832,7 @@ class BaseLongFilterOptionsView(BaseFilteredSearchView):
         for index1, aggs_rec in enumerate(api_result.aggregations):
             aggs_name = aggs_rec.get("name")
 
-            if aggs_name in long_filter_aggs_map.keys():
+            if aggs_name in long_filter_aggs_map:
                 # rename the aggregation to the form element name
                 api_result.aggregations[index1].update(
                     name=COLLECTION_ATTR_FOR_ALL_BUCKETS
@@ -881,7 +880,7 @@ class CatalogueSearchView(BucketsMixin, BaseFilteredSearchView):
     page_type = "Catalogue search page"
     page_title = "Catalogue search"
 
-    def _get_ohos_kwargs(self, **kwargs: Any) -> Dict[str, Any]:  # noqa: C901
+    def _get_ohos_kwargs(self, **kwargs: Any) -> dict[str, Any]:
         """
         Adds template tags for OHOS visualisation links
         """
@@ -949,7 +948,7 @@ class CatalogueSearchView(BucketsMixin, BaseFilteredSearchView):
                         break
         return kwargs
 
-    def get_api_aggregations(self) -> List[str]:
+    def get_api_aggregations(self) -> list[str]:
         """
         Overrides get_api_aggregations() to only request
         aggregations for the form field that options have been requested for.
@@ -958,7 +957,7 @@ class CatalogueSearchView(BucketsMixin, BaseFilteredSearchView):
             return TAG_VIEW_AGGREGATIONS
         return super().get_api_aggregations()
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         self.set_session_info()
 
         if self.current_bucket_key == BucketKeys.COMMUNITY:
@@ -978,5 +977,5 @@ class CatalogueSearchLongFilterView(BaseLongFilterOptionsView):
     page_type = "Catalogue search long filter page"
     page_title = "Catalogue search long filter"
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return super().get_context_data(url_name="search-catalogue", **kwargs)

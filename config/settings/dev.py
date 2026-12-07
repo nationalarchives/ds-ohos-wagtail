@@ -1,11 +1,11 @@
 import logging
 import os
 
-from .base import *  # noqa: F401, F403
+from .base import *
 from .util import strtobool
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = strtobool(os.getenv("DEBUG", "True"))  # noqa: F405
+DEBUG = strtobool(os.getenv("DEBUG", "True"))
 
 WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 WAGTAIL_HEADLESS_PREVIEW = {
@@ -36,7 +36,7 @@ MEDIA_ROOT = "/media"
 logging.getLogger("faker").setLevel(logging.ERROR)
 
 try:
-    from .local import *  # noqa: F401, F403
+    from .local import *
 except ImportError:
     pass
 
@@ -48,18 +48,18 @@ def show_toolbar(request):
 if DEBUG:
     from .base import LOGGING
 
-    LOGGING["root"]["level"] = "DEBUG"  # noqa: F405
+    LOGGING["root"]["level"] = "DEBUG"
 
     try:
         import debug_toolbar  # noqa: F401
 
-        INSTALLED_APPS += [  # noqa: F405
+        INSTALLED_APPS += [
             "debug_toolbar",
         ]
 
         MIDDLEWARE = [
             "debug_toolbar.middleware.DebugToolbarMiddleware",
-        ] + MIDDLEWARE  # noqa: F405
+        ] + MIDDLEWARE
 
         DEBUG_TOOLBAR_CONFIG = {
             "SHOW_COLLAPSED": True,

@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 def create_record(
@@ -14,8 +14,8 @@ def create_record(
     latest="2100",
     hierarchy=None,
     related=None,
-    source_values: Optional[Dict[str, Any]] = None,
-    add_template_details: Optional[Dict[str, Any]] = None,
+    source_values: dict[str, Any] | None = None,
+    add_template_details: dict[str, Any] | None = None,
 ):
     """Return a sample response for a record.
 

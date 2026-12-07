@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, List
+from typing import Any
 
 from django.contrib.humanize.templatetags.humanize import intcomma
 from django.utils.functional import cached_property
@@ -72,13 +72,13 @@ class Bucket:
     description: str = None
     result_count: int = None
     is_current: bool = False
-    results: List[Any] = None
+    results: list[Any] = None
 
     # By default, 10 items of each aggregation are requested from the API. This can be overridden by using a string in the format '{name}:{number_of_items}'
-    aggregations: List[str] = field(default_factory=lambda: DEFAULT_AGGREGATIONS)
+    aggregations: list[str] = field(default_factory=lambda: DEFAULT_AGGREGATIONS)
 
     @cached_property
-    def aggregations_normalised(self) -> List[str]:
+    def aggregations_normalised(self) -> list[str]:
         """
         Returns a list of strings to include as the 'aggregations' option value when assembling
         an API request for this bucket. Each string must be in the format "filter-name:item-count".
@@ -106,7 +106,7 @@ class Bucket:
 
 @dataclass
 class BucketList:
-    buckets: List[Bucket]
+    buckets: list[Bucket]
 
     @property
     def current(self):
@@ -739,18 +739,10 @@ OHOS_CHECKBOX_AGGS_NAME_MAP = {COLLECTION_ATTR_FOR_ALL_BUCKETS: "community"}
 # <filter-alias-name> => <camel case of form field>[:<tag type of tag view>]
 OHOS_FILTER_ALIAS_NAME_MAP = {
     COLLECTION_ATTR_FOR_ALL_BUCKETS: "collectionOhos",
-    "chartSelected:{tag_type}".format(
-        tag_type=TagTypes.LOCATION.upper()
-    ): Aggregation.ENRICHMENT_LOC,
-    "chartSelected:{tag_type}".format(
-        tag_type=TagTypes.PERSON.upper()
-    ): Aggregation.ENRICHMENT_PER,
-    "chartSelected:{tag_type}".format(
-        tag_type=TagTypes.ORGANISATION.upper()
-    ): Aggregation.ENRICHMENT_ORG,
-    "chartSelected:{tag_type}".format(
-        tag_type=TagTypes.MISCELLANEOUS.upper()
-    ): Aggregation.ENRICHMENT_MISC,
+    f"chartSelected:{TagTypes.LOCATION.upper()}": Aggregation.ENRICHMENT_LOC,
+    f"chartSelected:{TagTypes.PERSON.upper()}": Aggregation.ENRICHMENT_PER,
+    f"chartSelected:{TagTypes.ORGANISATION.upper()}": Aggregation.ENRICHMENT_ORG,
+    f"chartSelected:{TagTypes.MISCELLANEOUS.upper()}": Aggregation.ENRICHMENT_MISC,
 }
 
 

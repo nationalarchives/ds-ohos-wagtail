@@ -1,7 +1,7 @@
-from .base import *  # noqa: F401, F403
+from .base import *
 
 try:
-    from .local import *  # noqa: F401, F403
+    from .local import *
 except ImportError:
     pass
 
@@ -17,7 +17,7 @@ PASSWORD_HASHERS = [
 ]
 
 # Disable birdbath completely when testing
-INSTALLED_APPS = INSTALLED_APPS.copy()  # noqa: F405
+INSTALLED_APPS = INSTALLED_APPS.copy()
 INSTALLED_APPS.remove("birdbath")
 
 # Allow integration tests to run without needing to collectstatic

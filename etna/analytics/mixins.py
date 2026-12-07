@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from django.http import HttpRequest
 
@@ -27,7 +27,7 @@ class DataLayerMixin:
             )
         return self.gtm_content_group
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         """
         Return values that should be included in the Google Analytics datalayer
         when rendering this object for the provided ``request``.
@@ -78,7 +78,7 @@ class SearchDataLayerMixin(DataLayerMixin):
 
     gtm_content_group: str = "Search"
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         data = super().get_datalayer_data(request)
         data.update(
             customDimension3=self.__class__.__name__,  # The page type - [Always has a value]

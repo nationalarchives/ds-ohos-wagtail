@@ -8,15 +8,15 @@ from .quote import QuoteBlock
 from .section import SectionBlock
 
 __all__ = [
-    "ContentImageBlock",
     "CodeBlock",
+    "ContentImageBlock",
     "ImageBlock",
+    "LargeCardLinksBlock",
     "NoCaptionImageBlock",
     "PageListBlock",
     "ParagraphBlock",
     "ParagraphWithHeading",
     "PromotedLinkBlock",
-    "LargeCardLinksBlock",
     "QuoteBlock",
     "SectionBlock",
     "SectionDepthAwareStructBlock",

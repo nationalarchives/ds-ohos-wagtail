@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 from uuid import uuid4
 
 from django.conf import settings
@@ -132,7 +132,7 @@ class BasePage(MetadataPageMixin, DataLayerMixin, Page, HeadlessPreviewMixin):
         """
         return bool(getattr(cls._meta, "verbose_name_public", None))
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         """
         Return values that should be included in the Google Analytics datalayer
         when rendering this page.

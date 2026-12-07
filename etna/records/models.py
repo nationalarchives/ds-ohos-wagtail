@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 from urllib.parse import urlparse
 
 from django.conf import settings
@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 class Record(DataLayerMixin, APIModel):
     """A 'lazy' data-interaction layer for record data retrieved from the Client API"""
 
-    def __init__(self, raw_data: Dict[str, Any]):
+    def __init__(self, raw_data: dict[str, Any]):
         """
         This method recieves the raw JSON data dict recieved from
         Client API and makes it available to the instance as `self._raw`.
@@ -58,7 +58,7 @@ class Record(DataLayerMixin, APIModel):
     def __str__(self):
         return f"{self.summary_title} ({self.iaid})"
 
-    def get(self, key: str, default: Optional[Any] = NOT_PROVIDED):
+    def get(self, key: str, default: Any | None = NOT_PROVIDED):
         """
         Attempts to extract `key` from `self._raw` and return the value.
 
@@ -74,7 +74,7 @@ class Record(DataLayerMixin, APIModel):
             return default
 
     @cached_property
-    def template(self) -> Dict[str, Any]:
+    def template(self) -> dict[str, Any]:
         return self.get("@template.details", default={})
 
     @cached_property
@@ -322,7 +322,7 @@ class Record(DataLayerMixin, APIModel):
         return self.get("repository.summary.title", default="")
 
     @cached_property
-    def repository(self) -> str | Union["Record", None]:
+    def repository(self) -> str | Record | None:
         if self.group == BucketKeys.COMMUNITY:
             return self.template.get("repository", "")
         if repository := self.get("repository", default=None):
@@ -336,12 +336,12 @@ class Record(DataLayerMixin, APIModel):
         return ""
 
     @cached_property
-    def parent(self) -> Union["Record", None]:
+    def parent(self) -> Record | None:
         if parent_data := self.get("parent.0", default=None):
             return Record(parent_data)
 
     @cached_property
-    def hierarchy(self) -> Tuple["Record"]:
+    def hierarchy(self) -> tuple[Record]:
         return tuple(
             Record(item)
             for item in self.get("@hierarchy.0", default=())
@@ -349,17 +349,17 @@ class Record(DataLayerMixin, APIModel):
         )
 
     @cached_property
-    def next_record(self) -> Union["Record", None]:
+    def next_record(self) -> Record | None:
         if next := self.get("@next", default=None):
             return Record(next)
 
     @cached_property
-    def previous_record(self) -> Union["Record", None]:
+    def previous_record(self) -> Record | None:
         if prev := self.get("@previous", default=None):
             return Record(prev)
 
     @cached_property
-    def topics(self) -> Tuple[Dict[str, str]]:
+    def topics(self) -> tuple[dict[str, str]]:
         return_value = []
         for item in self.get("topic", default=()):
             topic_title = ""
@@ -372,7 +372,7 @@ class Record(DataLayerMixin, APIModel):
         return tuple(return_value)
 
     @cached_property
-    def related_records(self) -> Tuple["Record"]:
+    def related_records(self) -> tuple[Record]:
         return tuple(
             Record(item)
             for item in self.get("related", default=())
@@ -380,7 +380,7 @@ class Record(DataLayerMixin, APIModel):
         )
 
     @cached_property
-    def related_articles(self) -> Tuple["Record"]:
+    def related_articles(self) -> tuple[Record]:
         return tuple(
             Record(item)
             for item in self.get("related", default=())
@@ -389,7 +389,7 @@ class Record(DataLayerMixin, APIModel):
         )
 
     @cached_property
-    def related_materials(self) -> Tuple[Dict[str, Any]]:
+    def related_materials(self) -> tuple[dict[str, Any]]:
         return tuple(
             dict(
                 description=item.get("description", ""),
@@ -449,7 +449,7 @@ class Record(DataLayerMixin, APIModel):
             return f"{self.reference_number} - {self.summary_title}"
         return ""
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         """
         Returns data to be included in the Google Analytics datalayer when
         rendering this record.
@@ -479,7 +479,7 @@ class Record(DataLayerMixin, APIModel):
         return self.template.get("title", "")
 
     @cached_property
-    def archive_further_info(self) -> Optional[FurtherInfo]:
+    def archive_further_info(self) -> FurtherInfo | None:
         """
         Extracts data from the api "_source.place" attribute if available.
         Then transforms that data to be represented by FurtherInfo.
@@ -519,7 +519,7 @@ class Record(DataLayerMixin, APIModel):
         return extract(self.get("@template", {}), "details.closureStatus", default="")
 
     @cached_property
-    def creator(self) -> Tuple[str] | str:
+    def creator(self) -> tuple[str] | str:
         if self.group == BucketKeys.COMMUNITY:
             return self.template.get("creator", "")
         return self.template.get("creator", ())
@@ -582,7 +582,7 @@ class Record(DataLayerMixin, APIModel):
         return mark_safe(self.template.get("administrativeBackground", ""))
 
     @cached_property
-    def separated_materials(self) -> Tuple[Dict[str, Any]]:
+    def separated_materials(self) -> tuple[dict[str, Any]]:
         if value := self.template.get("separatedMaterials", {}):
             value = dict(
                 description=value.get("description", ""),
@@ -690,7 +690,7 @@ class Record(DataLayerMixin, APIModel):
     def item_url(self) -> str:
         return self.template.get("itemURL", "")
 
-    def _get_tags(self, tag_type: str) -> List[Dict]:
+    def _get_tags(self, tag_type: str) -> list[dict]:
         """
         Returns the data in the value attribute for the tag type when present
         in the enrichment otherwise empty list.
@@ -745,7 +745,7 @@ class Record(DataLayerMixin, APIModel):
         return False
 
     @cached_property
-    def enrichment_loc(self) -> List[Dict]:
+    def enrichment_loc(self) -> list[dict]:
         return self._get_tags(TagTypes.LOCATION)
 
     @cached_property
@@ -805,7 +805,7 @@ class Record(DataLayerMixin, APIModel):
         )
 
     @cached_property
-    def community_collection(self) -> Dict[str:str]:
+    def community_collection(self) -> dict[str:str]:
         """
         - must be called for a community record (usually in template) for collection field
         - when collection attribute has a value and various criteria are met
@@ -848,7 +848,7 @@ class Record(DataLayerMixin, APIModel):
         return data
 
     @cached_property
-    def community_collection_webpage(self) -> Dict[str:str]:
+    def community_collection_webpage(self) -> dict[str:str]:
         """
         - must be called for a community record (usually in template)
           to add a row to the details page - label, value, url attrs

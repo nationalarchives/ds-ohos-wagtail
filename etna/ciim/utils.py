@@ -1,7 +1,7 @@
 import re
 from builtins import set
 from collections.abc import Sequence
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import nh3
 from django.urls import NoReverseMatch, reverse
@@ -32,7 +32,7 @@ NOT_PROVIDED = "__np__"
 
 
 def extract(
-    source: Dict[str, Any], key: str, default: Optional[Any] = NOT_PROVIDED
+    source: dict[str, Any], key: str, default: Any | None = NOT_PROVIDED
 ) -> Any:
     """
     Attempts to extract `key` (a string with multiple '.' to indicate
@@ -251,7 +251,7 @@ def convert_sort_key_to_index(sort):
     return max(index, 0)
 
 
-def format_link(link_html: str) -> Dict[str, str]:
+def format_link(link_html: str) -> dict[str, str]:
     """
     Extracts iaid and text from a link HTML string, e.g. "<a href="C5789">DEFE 31</a>"
     and returns as dict in the format: `{"id":"C5789", "href": "/catalogue/id/C5789/", "text":"DEFE 31"}
@@ -308,7 +308,7 @@ def prepare_filter_aggregations(items: Sequence[str] | None) -> list[str] | None
     # ["collection:<value1>:or", "collection:<value2>:or", "group:<value3>"]
     for field in fields_using_or_operator:
         # more than 1 value for the field
-        if sum((item.split(":", 1)[0].count(field) for item in items)) > 1:
+        if sum(item.split(":", 1)[0].count(field) for item in items) > 1:
             # append or to the value for each field
             updated_list_for_or_operator = []
             for item in filter_prepared_list:
@@ -327,7 +327,7 @@ def strip_html(
     *,
     preserve_marks: bool = False,
     ensure_spaces: bool = False,
-    allow_tags: Optional[set] = None,
+    allow_tags: set | None = None,
 ) -> str:
     """
     Temporary HTML sanitiser to remove unwanted tags from data.
@@ -363,12 +363,12 @@ def strip_html(
     return clean_html.lstrip()
 
 
-def prepare_ohos_params(  # noqa: C901
+def prepare_ohos_params(
     vis_view: str = None,
-    aggregations: List = None,
-    filter_aggregations: List = None,
+    aggregations: list = None,
+    filter_aggregations: list = None,
     long_filter: bool = False,
-) -> Tuple:
+) -> tuple:
     """
     prepares params for ciim api
     - separate handling for Map view

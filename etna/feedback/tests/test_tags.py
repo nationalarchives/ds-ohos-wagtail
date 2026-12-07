@@ -100,12 +100,11 @@ class TestRenderFeedbackPromptTag(TestCase):
             reverse("feedback:success", kwargs=self.url_kwargs),
             reverse("feedback:comment_success", kwargs=self.url_kwargs),
         ):
-            with self.subTest(path):
-                with self.assertNumQueries(0):
-                    result = render_feedback_prompt(
-                        fake_request_context(path, page=self.page)
-                    )
-                    self.assertFalse(result)
+            with self.subTest(path), self.assertNumQueries(0):
+                result = render_feedback_prompt(
+                    fake_request_context(path, page=self.page)
+                )
+                self.assertFalse(result)
 
     @override_settings(FEATURE_FEEDBACK_MECHANISM_ENABLED=False)
     def test_prompt_not_rendered_when_disabled(self):

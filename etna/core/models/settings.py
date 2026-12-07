@@ -7,7 +7,7 @@ from wagtail.models import Page
 
 from etna.navigation.models import AbstractMenuItem
 
-__all__ = ["SiteSettings", "MainMenuItem"]
+__all__ = ["MainMenuItem", "SiteSettings"]
 
 
 @register_setting(icon="list-ul")

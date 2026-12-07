@@ -1,5 +1,3 @@
-from typing import Dict, List, Optional, Union
-
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.functional import cached_property
@@ -50,7 +48,7 @@ class DynamicMultipleChoiceField(forms.MultipleChoiceField):
     def configured_choice_labels(self):
         return {value: label for value, label in self.configured_choices}
 
-    def choice_label_from_api_data(self, data: Dict[str, Union[str, int]]) -> str:
+    def choice_label_from_api_data(self, data: dict[str, str | int]) -> str:
         count = f"{data['doc_count']:,}"
         try:
             # Use a label from the configured choice values, if available
@@ -66,8 +64,8 @@ class DynamicMultipleChoiceField(forms.MultipleChoiceField):
 
     def update_choices(
         self,
-        choice_data: List[Dict[str, Union[str, int]]],
-        selected_values: Optional[List[Union[str, int]]] = (),
+        choice_data: list[dict[str, str | int]],
+        selected_values: list[str | int] | None = (),
     ):
         """
         Updates this fields `choices` list using aggregation data from the most recent

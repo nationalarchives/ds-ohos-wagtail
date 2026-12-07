@@ -15,8 +15,8 @@ from .forms import RequiredHeroImagePageForm
 
 __all__ = [
     "ContentWarningMixin",
-    "NewLabelMixin",
     "HeroImageMixin",
+    "NewLabelMixin",
     "RequiredHeroImageMixin",
 ]
 

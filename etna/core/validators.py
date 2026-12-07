@@ -26,7 +26,7 @@ class PositiveIntegerStringValidator:
 
     def __call__(self, value):
         if not value:
-            return None
+            return
         if not value or not value.isdigit():
             raise ValidationError(
                 self.messages["invalid"], code="invalid", params={"value": value}
