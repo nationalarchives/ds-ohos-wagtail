@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Union
 
 from django.db import models
 from django.http import HttpRequest
@@ -177,7 +177,7 @@ class ArticlePage(
         ]
     )
 
-    def get_datalayer_data(self, request: HttpRequest) -> Dict[str, Any]:
+    def get_datalayer_data(self, request: HttpRequest) -> dict[str, Any]:
         data = super().get_datalayer_data(request)
         data.update(
             customDimension4="; ".join(obj.title for obj in self.topics),
@@ -200,7 +200,7 @@ class ArticlePage(
     @cached_property
     def similar_items(
         self,
-    ) -> Tuple[Union["ArticlePage"], ...]:
+    ) -> tuple[Union["ArticlePage"], ...]:
         """
         Returns a maximum of three ArticlePages that are tagged with at least
         one of the same ArticleTags. Items should be ordered by the number
@@ -231,7 +231,7 @@ class ArticlePage(
     @cached_property
     def latest_items(
         self,
-    ) -> List[Union["ArticlePage"]]:
+    ) -> list[Union["ArticlePage"]]:
         """
         Return the three most recently published ArticlePages,
         excluding this object.

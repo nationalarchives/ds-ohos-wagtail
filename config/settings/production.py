@@ -1,6 +1,6 @@
 import os
 
-from .base import *  # noqa: F401, F403
+from .base import *
 
 DEBUG = False
 
@@ -12,6 +12,6 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 ALLOWED_HOSTS = ["*"]
 
 try:
-    from .local import *  # noqa: F401, F403
+    from .local import *
 except ImportError:
     pass

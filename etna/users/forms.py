@@ -3,7 +3,7 @@ from allauth.account.forms import LoginForm
 
 class EtnaLoginForm(LoginForm):
     def login(self, *args, **kwargs):
-        return super(EtnaLoginForm, self).login(*args, **kwargs)
+        return super().login(*args, **kwargs)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

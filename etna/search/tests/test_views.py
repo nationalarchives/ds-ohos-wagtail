@@ -1,6 +1,6 @@
 import json as json_module
 import unittest
-from typing import Any, Dict
+from typing import Any
 from unittest import mock
 
 import responses
@@ -707,7 +707,7 @@ class CatalogueSearchEndToEndTest(EndToEndSearchTestCase):
         chart_data_type_hidden = """<input type="hidden" name="chart_data_type" value="LOC" id="id_chart_data_type_123">"""
         self.assertContains(response, chart_data_type_hidden, count=0, status_code=200)
 
-        self.assertFalse((response.context.get("enrichment_aggs")))
+        self.assertFalse(response.context.get("enrichment_aggs"))
 
     @mock.patch(
         "etna.search.templatetags.search_tags.get_random_string", return_value="123"
@@ -867,9 +867,9 @@ class TestDataLayerSearchViews(WagtailTestUtils, TestCase):
     def assertDataLayerEquals(
         self,
         path: str,
-        query_data: Dict[str, Any],
+        query_data: dict[str, Any],
         api_resonse_path: str,
-        expected: Dict[str, Any],
+        expected: dict[str, Any],
     ):
         # Read the API response content into a variable
         with open(api_resonse_path, "r") as f:

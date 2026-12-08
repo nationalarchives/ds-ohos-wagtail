@@ -1,5 +1,5 @@
+from collections.abc import Sequence
 from datetime import date
-from typing import Optional, Sequence, Union
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -30,9 +30,9 @@ class DateInputField(forms.MultiValueField):
 
     def __init__(
         self,
-        default_day: Optional[Union[int, str]] = None,
-        default_month: Optional[int] = None,
-        default_year: Optional[int] = None,
+        default_day: int | str | None = None,
+        default_month: int | None = None,
+        default_year: int | None = None,
         **kwargs,
     ):
         # Default field values are stored in a 3-item tuple, in an order that

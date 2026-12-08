@@ -51,7 +51,7 @@ class RecordChoiceField(CharField):
     def validate(self, value: Any) -> None:
         super().validate(value)
         if value in self.empty_values:
-            return None
+            return
         try:
             records_client.get(id=value)
         except HTTPError:

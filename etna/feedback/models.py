@@ -82,7 +82,7 @@ class FeedbackPromptManager(models.Manager):
 
         raise FeedbackPrompt.DoesNotExist
 
-    def get_by_natural_key(self, public_id: Union[str, uuid.UUID]) -> "FeedbackPrompt":
+    def get_by_natural_key(self, public_id: str | uuid.UUID) -> "FeedbackPrompt":
         return self.get(public_id=public_id)
 
 

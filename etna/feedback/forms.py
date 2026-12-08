@@ -1,6 +1,5 @@
 import hmac
 import uuid
-from typing import Optional, Union
 from urllib.parse import urlparse
 
 import nh3
@@ -55,7 +54,7 @@ class FeedbackForm(forms.Form):
         self.fields["response"].widget = widget
         self.fields["response"].choices = widget.choices
 
-    def clean_url(self) -> Union[str, None]:
+    def clean_url(self) -> str | None:
         value = self.cleaned_data.get("url")
         if value is None:
             return None
@@ -92,7 +91,7 @@ class FeedbackForm(forms.Form):
 
         return value
 
-    def clean_response(self) -> Union[uuid.UUID, None]:
+    def clean_response(self) -> uuid.UUID | None:
         value = self.cleaned_data.get("response")
         if value is None:
             return None
@@ -109,7 +108,7 @@ class FeedbackForm(forms.Form):
 
         return value
 
-    def clean_page_revision(self) -> Optional[Revision]:
+    def clean_page_revision(self) -> Revision | None:
         revision = self.cleaned_data.get("page_revision")
         page = self.cleaned_data.get("page")
 

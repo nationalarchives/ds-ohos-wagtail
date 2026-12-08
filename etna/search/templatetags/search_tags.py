@@ -1,6 +1,5 @@
 import datetime
 import logging
-from typing import Union
 
 from django import template
 from django.forms import Form
@@ -31,7 +30,7 @@ def is_date(value) -> bool:
 
 
 @register.simple_tag(takes_context=True)
-def query_string_include(context, key: str, value: Union[str, int]) -> str:
+def query_string_include(context, key: str, value: str | int) -> str:
     """Add key, value to current query string."""
 
     request = context["request"]
@@ -43,9 +42,7 @@ def query_string_include(context, key: str, value: Union[str, int]) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def query_string_exclude(
-    context, key: str, value: Union[str, int, datetime.date]
-) -> str:
+def query_string_exclude(context, key: str, value: str | int | datetime.date) -> str:
     """Remove matching entry from current query string."""
 
     request = context["request"]
